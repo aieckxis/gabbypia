@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pokopia — For Gabby 💕</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700&display=swap');
+
+  :root {
+    --poke-red: #CC0000;
+    --poke-yellow: #FFCC00;
+    --poke-blue: #3B4CCA;
+    --poke-green: #4DAD4A;
+    --poke-dark: #1a1a2e;
+    --poke-light: #f0f8e8;
+    --poke-pink: #FF6B9D;
+    --poke-sky: #87CEEB;
+    --poke-grass: #4DAD4A;
+    --poke-ground: #8B6914;
+    --pixel: 'Press Start 2P', monospace;
+    --body: 'Nunito', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    font-family: var(--body);
+    overflow-x: hidden;
+  }
+
+  #app {
+    width: 100%;
+    max-width: 420px;
+    min-height: 100vh;
+    background: #1a1a2e;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ===== TITLE SCREEN ===== */
+  #title-screen {
+    position: absolute; inset: 0;
+    background: #1a1a2e;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 0; z-index: 100; padding: 20px;
+  }
+
+  .title-stars {
+    position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  }
+  .star {
+    position: absolute; background: white; border-radius: 50%;
+    animation: twinkle 2s infinite alternate;
+  }
+
+  @keyframes twinkle { from { opacity: 0.2; } to { opacity: 1; } }
+
+  .poke-logo {
+    font-family: var(--pixel);
+    font-size: 11px;
+    color: var(--poke-yellow);
+    text-shadow: 3px 3px 0 #CC8800, 6px 6px 0 rgba(0,0,0,0.4);
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+    animation: logobob 2s ease-in-out infinite;
+  }
+
+  .poke-logo2 {
+    font-family: var(--pixel);
+    font-size: 16px;
+    color: white;
+    text-shadow: 3px 3px 0 var(--poke-blue), 6px 6px 0 rgba(0,0,0,0.5);
+    letter-spacing: 3px;
+    margin-bottom: 24px;
+    animation: logobob 2s ease-in-out infinite 0.3s;
+  }
+
+  @keyframes logobob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .title-pokemon {
+    font-size: 64px;
+    animation: pokebob 1.5s ease-in-out infinite;
+    margin-bottom: 16px;
+  }
+
+  @keyframes pokebob {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-8px) scale(1.05); }
+  }
+
+  .title-for {
+    font-family: var(--body);
+    font-size: 13px;
+    color: #aaaacc;
+    margin-bottom: 4px;
+  }
+
+  .title-name {
+    font-family: var(--pixel);
+    font-size: 13px;
+    color: var(--poke-yellow);
+    margin-bottom: 32px;
+    animation: nameshine 1.5s ease-in-out infinite alternate;
+  }
+
+  @keyframes nameshine {
+    from { color: var(--poke-yellow); }
+    to { color: #FFE680; text-shadow: 0 0 12px #FFCC00; }
+  }
+
+  .start-btn {
+    font-family: var(--pixel);
+    font-size: 9px;
+    color: white;
+    background: var(--poke-red);
+    border: none;
+    padding: 14px 28px;
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    box-shadow: 0 6px 0 #880000, 0 8px 0 rgba(0,0,0,0.3);
+    transition: transform 0.1s, box-shadow 0.1s;
+    animation: pulse-btn 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-btn {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
+
+  .start-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #880000;
+  }
+
+  .press-hint {
+    font-family: var(--pixel);
+    font-size: 7px;
+    color: #666688;
+    margin-top: 40px;
+    animation: blink 1.2s step-end infinite;
+  }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+  /* ===== GAME SCREEN ===== */
+  #game-screen { display: none; flex-direction: column; min-height: 100vh; }
+
+  /* Top HUD */
+  #hud {
+    background: #16213e;
+    border-bottom: 3px solid var(--poke-yellow);
+    padding: 8px 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  #hud-name {
+    font-family: var(--pixel);
+    font-size: 7px;
+    color: var(--poke-yellow);
+  }
+
+  #hud-day {
+    font-family: var(--pixel);
+    font-size: 6px;
+    color: #aaaacc;
+    margin-left: 4px;
+  }
+
+  .hud-stat {
+    display: flex; align-items: center; gap: 4px;
+    margin-left: auto;
+  }
+
+  .hud-coin {
+    font-family: var(--pixel);
+    font-size: 7px;
+    color: var(--poke-yellow);
+  }
+
+  /* Scene / Map */
+  #scene {
+    width: 100%;
+    height: 220px;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, #87CEEB 0%, #b8e4f9 50%, #4DAD4A 50%, #3B8C38 100%);
+    flex-shrink: 0;
+  }
+
+  .scene-cloud {
+    position: absolute;
+    background: white;
+    border-radius: 20px;
+    opacity: 0.9;
+  }
+
+  .scene-deco {
+    position: absolute;
+    bottom: 0;
+    font-size: 30px;
+    line-height: 1;
+  }
+
+  .scene-ground {
+    position: absolute; bottom: 0; width: 100%; height: 50px;
+    background: #3B8C38;
+    border-top: 3px solid #2a6b2a;
+  }
+
+  .scene-path {
+    position: absolute; bottom: 0; width: 100%; height: 18px;
+    background: #c2a05a;
+    border-top: 2px solid #a08040;
+  }
+
+  #player-sprite {
+    position: absolute;
+    bottom: 20px;
+    font-size: 28px;
+    z-index: 10;
+    transition: left 0.1s linear;
+    filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.4));
+  }
+
+  #buddy-sprite {
+    position: absolute;
+    bottom: 20px;
+    font-size: 22px;
+    z-index: 9;
+    transition: left 0.1s linear;
+    filter: drop-shadow(1px 1px 0 rgba(0,0,0,0.3));
+  }
+
+  .scene-npc {
+    position: absolute;
+    bottom: 20px;
+    font-size: 26px;
+    z-index: 11;
+    cursor: pointer;
+    filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.3));
+    transition: transform 0.2s;
+  }
+  .scene-npc:active { transform: scale(0.9); }
+
+  /* Dialog box - classic Pokemon style */
+  #dialog-box {
+    background: white;
+    border: 4px solid #1a1a2e;
+    border-radius: 8px;
+    margin: 8px 10px;
+    padding: 10px 14px;
+    position: relative;
+    min-height: 62px;
+    flex-shrink: 0;
+  }
+
+  #dialog-box::before {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    border: 2px solid #cccccc;
+    border-radius: 4px;
+    pointer-events: none;
+  }
+
+  #dialog-speaker {
+    font-family: var(--pixel);
+    font-size: 7px;
+    color: #1a1a2e;
+    margin-bottom: 4px;
+  }
+
+  #dialog-text {
+    font-family: var(--body);
+    font-size: 13px;
+    color: #1a1a2e;
+    line-height: 1.5;
+  }
+
+  /* Katie love popup */
+  #katie-popup {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: rgba(26,26,46,0.88);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  #katie-popup.show { display: flex; }
+
+  .katie-card {
+    background: white;
+    border: 4px solid var(--poke-yellow);
+    border-radius: 12px;
+    padding: 20px;
+    max-width: 320px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+    animation: popIn 0.3s ease-out;
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .katie-emoji { font-size: 48px; margin-bottom: 8px; }
+
+  .katie-title {
+    font-family: var(--pixel);
+    font-size: 9px;
+    color: var(--poke-red);
+    margin-bottom: 12px;
+    line-height: 1.6;
+  }
+
+  .katie-msg {
+    font-family: var(--body);
+    font-size: 14px;
+    color: #333;
+    line-height: 1.7;
+    margin-bottom: 16px;
+    white-space: pre-line;
+  }
+
+  .katie-close {
+    font-family: var(--pixel);
+    font-size: 7px;
+    background: var(--poke-red);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #880000;
+  }
+  .katie-close:active { transform: translateY(2px); box-shadow: 0 2px 0 #880000; }
+
+  /* Controls */
+  #controls-area {
+    background: #16213e;
+    border-top: 3px solid #0f3460;
+    padding: 10px 12px 14px;
+    flex: 1;
+  }
+
+  #action-btns {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .action-btn {
+    background: #0f3460;
+    border: 2px solid #1a5276;
+    border-radius: 6px;
+    color: white;
+    font-family: var(--pixel);
+    font-size: 6px;
+    padding: 10px 6px;
+    cursor: pointer;
+    text-align: center;
+    letter-spacing: 0.5px;
+    line-height: 1.8;
+    transition: background 0.1s, transform 0.1s;
+  }
+
+  .action-btn:active { background: #1a5276; transform: scale(0.97); }
+  .action-btn .btn-icon { font-size: 18px; display: block; margin-bottom: 4px; }
+
+  .action-btn.katie-btn {
+    background: #7a1035;
+    border-color: var(--poke-yellow);
+    color: var(--poke-yellow);
+    animation: katiepulse 2s ease-in-out infinite;
+  }
+
+  @keyframes katiepulse {
+    0%, 100% { box-shadow: none; }
+    50% { box-shadow: 0 0 10px var(--poke-yellow); }
+  }
+
+  #dpad-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  #dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 40px);
+    grid-template-rows: repeat(2, 40px);
+    gap: 4px;
+  }
+
+  .dpad-btn {
+    background: #0f3460;
+    border: 2px solid #1a5276;
+    border-radius: 6px;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background 0.05s;
+  }
+
+  .dpad-btn:active, .dpad-btn.pressed { background: #1a5276; }
+
+  .dpad-center {
+    background: var(--poke-red);
+    border-color: #880000;
+    font-family: var(--pixel);
+    font-size: 6px;
+    letter-spacing: 0;
+  }
+
+  #buddy-panel {
+    background: #0f3460;
+    border: 2px solid #1a5276;
+    border-radius: 8px;
+    padding: 10px;
+    min-width: 90px;
+    text-align: center;
+  }
+
+  .buddy-name {
+    font-family: var(--pixel);
+    font-size: 6px;
+    color: var(--poke-yellow);
+    margin-bottom: 4px;
+  }
+
+  .buddy-emo { font-size: 26px; }
+
+  .buddy-lv {
+    font-family: var(--pixel);
+    font-size: 5px;
+    color: #aaaacc;
+    margin-top: 3px;
+  }
+
+  .friend-bar {
+    height: 4px;
+    background: #1a5276;
+    border-radius: 2px;
+    margin-top: 4px;
+    overflow: hidden;
+  }
+
+  .friend-fill {
+    height: 100%;
+    background: var(--poke-pink);
+    border-radius: 2px;
+    transition: width 0.4s;
+  }
+
+  /* Encounter popup */
+  #encounter-popup {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  #encounter-popup.show { display: flex; }
+
+  .encounter-card {
+    background: #16213e;
+    border: 4px solid var(--poke-yellow);
+    border-radius: 12px;
+    padding: 20px;
+    max-width: 300px;
+    width: 100%;
+    text-align: center;
+    animation: popIn 0.25s ease-out;
+  }
+
+  .enc-title {
+    font-family: var(--pixel);
+    font-size: 8px;
+    color: var(--poke-yellow);
+    margin-bottom: 12px;
+  }
+
+  .enc-mon { font-size: 56px; margin-bottom: 8px; animation: pokebob 1s infinite; }
+
+  .enc-name {
+    font-family: var(--pixel);
+    font-size: 9px;
+    color: white;
+    margin-bottom: 4px;
+  }
+
+  .enc-desc {
+    font-family: var(--body);
+    font-size: 12px;
+    color: #aaaacc;
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  .enc-btns { display: flex; gap: 8px; justify-content: center; }
+
+  .enc-btn {
+    font-family: var(--pixel);
+    font-size: 7px;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .enc-btn-run { background: #555; color: white; box-shadow: 0 3px 0 #333; }
+  .enc-btn-befriend { background: var(--poke-pink); color: white; box-shadow: 0 3px 0 #993366; }
+  .enc-btn-run:active { transform: translateY(2px); box-shadow: 0 1px 0 #333; }
+  .enc-btn-befriend:active { transform: translateY(2px); box-shadow: 0 1px 0 #993366; }
+
+  /* Shop popup */
+  #shop-popup {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 200;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 20px;
+    padding-top: 40px;
+  }
+  #shop-popup.show { display: flex; }
+
+  .shop-card {
+    background: #16213e;
+    border: 4px solid var(--poke-blue);
+    border-radius: 12px;
+    padding: 16px;
+    width: 100%;
+    max-width: 320px;
+    animation: popIn 0.25s ease-out;
+  }
+
+  .shop-title {
+    font-family: var(--pixel);
+    font-size: 9px;
+    color: var(--poke-yellow);
+    text-align: center;
+    margin-bottom: 14px;
+  }
+
+  .shop-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #0f3460;
+    border-radius: 6px;
+    padding: 10px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: border-color 0.15s;
+  }
+
+  .shop-item:active { border-color: var(--poke-yellow); }
+
+  .shop-emo { font-size: 24px; }
+  .shop-info { flex: 1; }
+  .shop-iname { font-family: var(--pixel); font-size: 7px; color: white; }
+  .shop-idesc { font-family: var(--body); font-size: 11px; color: #aaaacc; margin-top: 2px; }
+  .shop-price { font-family: var(--pixel); font-size: 7px; color: var(--poke-yellow); }
+
+  .shop-close {
+    font-family: var(--pixel);
+    font-size: 7px;
+    background: #555;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: block;
+    margin: 8px auto 0;
+    box-shadow: 0 3px 0 #333;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TITLE SCREEN -->
+  <div id="title-screen">
+    <div class="title-stars" id="stars-container"></div>
+    <div class="title-pokemon">🌟</div>
+    <div class="poke-logo">POKEMON</div>
+    <div class="poke-logo2">POKOPIA</div>
+    <div class="title-for">A special adventure for</div>
+    <div class="title-name">★ GABBY ★</div>
+    <button class="start-btn" onclick="startGame()">PRESS START</button>
+    <div class="press-hint">Made with 💕 by Katie</div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-screen">
+
+    <!-- HUD -->
+    <div id="hud">
+      <div id="hud-name">⭐ GABBY</div>
+      <div id="hud-day">DAY 1</div>
+      <div class="hud-stat">
+        <div class="hud-coin" id="coin-display">🪙 50</div>
+      </div>
+    </div>
+
+    <!-- SCENE -->
+    <div id="scene">
+      <div class="scene-cloud" style="width:70px;height:22px;top:16px;left:10px"></div>
+      <div class="scene-cloud" style="width:50px;height:16px;top:10px;left:130px"></div>
+      <div class="scene-cloud" style="width:90px;height:26px;top:24px;left:250px"></div>
+      <div class="scene-deco" style="left:4px">🌿</div>
+      <div class="scene-deco" style="left:50px">🏚️</div>
+      <div class="scene-deco" style="left:108px">🌿</div>
+      <div class="scene-deco" style="left:178px">🪨</div>
+      <div class="scene-deco" style="left:250px">🌱</div>
+      <div class="scene-deco" style="left:320px">🏚️</div>
+      <div class="scene-ground"></div>
+      <div class="scene-path"></div>
+      <!-- NPCs -->
+      <div class="scene-npc" id="nurse-npc" style="left:108px;font-size:22px" onclick="talkNurse()" title="Nurse">👩‍⚕️</div>
+      <div class="scene-npc" id="elder-npc" style="left:60px;font-size:22px" onclick="talkElder()" title="Prof. Tangrowth">🌿</div>
+      <div class="scene-npc" id="katie-npc" style="left:250px;display:none" onclick="meetKatie()" title="Katie">👧</div>
+      <!-- Player + Buddy -->
+      <div id="buddy-sprite" style="left:55px">🌿</div>
+      <div id="player-sprite" style="left:75px">🧒</div>
+    </div>
+
+    <!-- DIALOG BOX -->
+    <div id="dialog-box">
+      <div id="dialog-speaker">POKOPIA</div>
+      <div id="dialog-text">Welcome to post-apocalyptic Kanto, Gabby! You are Ditto, disguised as a human. Find Professor Tangrowth and restore the region!</div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div id="controls-area">
+      <div id="action-btns">
+        <div class="action-btn" onclick="openShop()">
+          <span class="btn-icon">🏪</span>SHOP
+        </div>
+        <div class="action-btn" onclick="doExplore()">
+          <span class="btn-icon">🗺️</span>EXPLORE
+        </div>
+        <div class="action-btn" onclick="doFeed()">
+          <span class="btn-icon">🍎</span>FEED BUDDY
+        </div>
+        <div class="action-btn katie-btn" id="katie-find-btn" style="display:none" onclick="findKatie()">
+          <span class="btn-icon">💌</span>FIND KATIE
+        </div>
+        <div class="action-btn" id="rest-btn" onclick="doRest()">
+          <span class="btn-icon">🌙</span>REST
+        </div>
+      </div>
+
+      <div id="dpad-row">
+        <div id="buddy-panel">
+          <div class="buddy-name" id="buddy-name-txt">BULBASAUR</div>
+          <div class="buddy-emo" id="buddy-emoji">🌿</div>
+          <div class="buddy-lv" id="buddy-lv-txt">LV.5</div>
+          <div class="friend-bar"><div class="friend-fill" id="friend-fill" style="width:40%"></div></div>
+        </div>
+
+        <div id="dpad">
+          <div></div>
+          <div class="dpad-btn" id="btn-up"
+            ontouchstart="startMove('up');this.classList.add('pressed')"
+            ontouchend="stopMove();this.classList.remove('pressed')"
+            onmousedown="startMove('up')" onmouseup="stopMove()">▲</div>
+          <div></div>
+          <div class="dpad-btn" id="btn-left"
+            ontouchstart="startMove('left');this.classList.add('pressed')"
+            ontouchend="stopMove();this.classList.remove('pressed')"
+            onmousedown="startMove('left')" onmouseup="stopMove()">◀</div>
+          <div class="dpad-btn dpad-center" onclick="doOK()">OK</div>
+          <div class="dpad-btn" id="btn-right"
+            ontouchstart="startMove('right');this.classList.add('pressed')"
+            ontouchend="stopMove();this.classList.remove('pressed')"
+            onmousedown="startMove('right')" onmouseup="stopMove()">▶</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KATIE POPUP -->
+  <div id="katie-popup">
+    <div class="katie-card">
+      <div class="katie-emoji" id="katie-popup-emoji">💕</div>
+      <div class="katie-title" id="katie-popup-title">FROM KATIE</div>
+      <div class="katie-msg" id="katie-popup-msg"></div>
+      <button class="katie-close" onclick="closeKatie()">✓ CLOSE</button>
+    </div>
+  </div>
+
+  <!-- ENCOUNTER POPUP -->
+  <div id="encounter-popup">
+    <div class="encounter-card">
+      <div class="enc-title">⚡ WILD POKEMON APPEARED!</div>
+      <div class="enc-mon" id="enc-mon">🦊</div>
+      <div class="enc-name" id="enc-name">EEVEE</div>
+      <div class="enc-desc" id="enc-desc">A curious Pokémon with many possible evolutions!</div>
+      <div class="enc-btns">
+        <button class="enc-btn enc-btn-run" onclick="runEncounter()">RUN</button>
+        <button class="enc-btn enc-btn-befriend" onclick="befriendEncounter()">BEFRIEND 💕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHOP POPUP -->
+  <div id="shop-popup">
+    <div class="shop-card">
+      <div class="shop-title">🏪 POKOPIA SHOP</div>
+      <div class="shop-item" onclick="buyItem('berry')">
+        <div class="shop-emo">🫐</div>
+        <div class="shop-info">
+          <div class="shop-iname">ORAN BERRY</div>
+          <div class="shop-idesc">Restores buddy friendship</div>
+        </div>
+        <div class="shop-price">🪙10</div>
+      </div>
+      <div class="shop-item" onclick="buyItem('poffin')">
+        <div class="shop-emo">🧁</div>
+        <div class="shop-info">
+          <div class="shop-iname">POFFIN</div>
+          <div class="shop-idesc">Makes buddy super happy!</div>
+        </div>
+        <div class="shop-price">🪙15</div>
+      </div>
+      <div class="shop-item" onclick="buyItem('pokeball')">
+        <div class="shop-emo">🔴</div>
+        <div class="shop-info">
+          <div class="shop-iname">POKE BALL</div>
+          <div class="shop-idesc">Catch wild Pokémon!</div>
+        </div>
+        <div class="shop-price">🪙20</div>
+      </div>
+      <div class="shop-item" onclick="buyItem('charm')">
+        <div class="shop-emo">💎</div>
+        <div class="shop-info">
+          <div class="shop-iname">LOVE CHARM</div>
+          <div class="shop-idesc">Unlocks a secret message 💕</div>
+        </div>
+        <div class="shop-price">🪙30</div>
+      </div>
+      <button class="shop-close" onclick="closeShop()">✕ CLOSE SHOP</button>
+    </div>
+  </div>
+
+</div><!-- #app -->
+
+<script>
+const G = {
+  x: 75, coins: 50, day: 1,
+  buddy: { name:'DITTO', emoji:'🫧', lv:5, friendship:40 },
+  inventory: { berry:2, poffin:1, pokeball:3, charm:0 },
+  katieShown: false, katieVisit: 0,
+  exploreCount: 0, moveTimer: null,
+  katieMsgQueue: [
+    { emoji:'💌', title:'A MESSAGE FROM KATIE', msg:'Hey Gabby!\n\nI made this little game just for you. Somewhere in this world, I\'m waiting. \n\nFind me, okay? 💕\n\n— Katie' },
+    { emoji:'🌸', title:'KATIE SAYS...', msg:'You found me again! 🥺\n\nJust so you know — every single day I\'m with you is my favorite day.\n\nI love you so much, Gabby. More than all the Pokémon in Pokopia. 💕' },
+    { emoji:'✨', title:'A SPECIAL MOMENT', msg:'Gabby~\n\nI know sometimes I\'m not good with words, but this is me trying my best.\n\nI love you. I choose you. Every day. 🌟\n\n— Your Katie' },
+    { emoji:'🎮', title:'STILL HERE!', msg:'You keep coming back to me!\n\nThat\'s my favorite thing about you — you always find your way to me. 🥺\n\nI love you forever, Gabby. Promise. 💕' },
+    { emoji:'💖', title:'FROM KATIE, ALWAYS', msg:'Hey you. Yes, you. 😊\n\nI just wanted to remind you that you are so loved.\n\nI love you yesterday, today, and every day after. \n\n— Katie 💕' },
+  ]
+};
+
+// Generate stars
+(function(){
+  const c = document.getElementById('stars-container');
+  for(let i=0;i<40;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const sz=Math.random()*2.5+1;
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*2}s;animation-duration:${1.5+Math.random()*2}s`;
+    c.appendChild(s);
+  }
+})();
+
+// Cloud drift
+setInterval(()=>{
+  document.querySelectorAll('.scene-cloud').forEach(c=>{
+    let l=parseFloat(c.style.left||0);
+    c.style.left=((l+0.4)%480-80)+'px';
+  });
+},100);
+
+function speak(speaker, text){
+  document.getElementById('dialog-speaker').textContent = speaker;
+  document.getElementById('dialog-text').textContent = text;
+}
+
+function updateHUD(){
+  document.getElementById('hud-day').textContent = 'DAY '+G.day;
+  document.getElementById('coin-display').textContent = '🪙 '+G.coins;
+  document.getElementById('buddy-name-txt').textContent = G.buddy.name;
+  document.getElementById('buddy-emoji').textContent = G.buddy.emoji;
+  document.getElementById('buddy-lv-txt').textContent = 'LV.'+G.buddy.lv;
+  document.getElementById('friend-fill').style.width = Math.min(G.buddy.friendship,100)+'%';
+}
+
+function startGame(){
+  document.getElementById('title-screen').style.display='none';
+  document.getElementById('game-screen').style.display='flex';
+  speak('POKOPIA','You are Ditto 🫧, disguised as a human. The world is empty — no humans, no Pokémon. Professor Tangrowth needs your help to restore it all!');
+  updateHUD();
+  setTimeout(()=>{
+    speak('HINT ★','Psst... someone named Katie left something for you in this town. Keep exploring!');
+    document.getElementById('katie-find-btn').style.display='block';
+  }, 5000);
+}
+
+// Movement
+function movePlayer(dir){
+  const player = document.getElementById('player-sprite');
+  const buddy = document.getElementById('buddy-sprite');
+  if(dir==='left' && G.x > 8){ G.x -= 9; }
+  if(dir==='right' && G.x < 330){ G.x += 9; }
+  player.style.left = G.x+'px';
+  buddy.style.left = (G.x-20)+'px';
+
+  const kn = document.getElementById('katie-npc');
+  if(kn.style.display!=='none' && Math.abs(G.x-250)<40){
+    speak('KATIE','...! She\'s right there! Press OK to talk to her! 💕');
+  }
+}
+
+function startMove(dir){ clearInterval(G.moveTimer); G.moveTimer=setInterval(()=>movePlayer(dir),90); }
+function stopMove(){ clearInterval(G.moveTimer); }
+
+function doOK(){
+  const kn = document.getElementById('katie-npc');
+  if(kn.style.display!=='none' && Math.abs(G.x-250)<50){ meetKatie(); return; }
+  if(Math.abs(G.x-60)<45){ talkElder(); return; }
+  if(Math.abs(G.x-108)<45){ talkNurse(); return; }
+  const idles = [
+    ['POKOPIA','The abandoned Kanto region is quiet... but slowly coming back to life. 🌱'],
+    ['POKOPIA','Ditto holds the old Pokédex tightly. It feels familiar somehow. 📱'],
+    ['POKOPIA','Somewhere in the ruins, DJ Rotom\'s music plays faintly. 🎵'],
+    ['POKOPIA','Prof. Tangrowth said the rocket tower activates once all habitats are restored... 🚀'],
+    ['POKOPIA','The world was left behind — but Ditto refuses to give up on it. 💙'],
+  ];
+  const r = idles[Math.floor(Math.random()*idles.length)];
+  speak(r[0], r[1]);
+}
+
+// NPCs
+function talkNurse(){
+  const lines = [
+    ['NURSE JOY','Welcome! Your Pokémon look healthy. Keep feeding them and their friendship will grow! 💚'],
+    ['NURSE JOY','I heard a girl named Katie set up something special for a trainer named Gabby... is that you? 👀'],
+    ['NURSE JOY','Rest here anytime to heal up and continue your journey! 🏥'],
+  ];
+  speak(...lines[Math.floor(Math.random()*lines.length)]);
+}
+
+function talkElder(){
+  const lines = [
+    ['PROF. TANGROWTH 🌿','Ditto! I have been studying this abandoned Kanto. We must restore the habitats so Pokémon can return!'],
+    ['PROF. TANGROWTH 🌿','This world was left behind by humans. They went to space... but their Pokémon remained. Help me find them!'],
+    ['PROF. TANGROWTH 🌿','Build habitats, attract Pokémon, and piece together what happened here. Also — someone named Katie left you a message nearby... 💕'],
+  ];
+  speak(...lines[Math.floor(Math.random()*lines.length)]);
+}
+
+// Katie
+function findKatie(){
+  document.getElementById('katie-npc').style.display='block';
+  speak('HINT ★','Katie appeared near the fountain! Go to her — use the D-Pad to move right! 💕');
+}
+
+function meetKatie(){
+  const m = G.katieMsgQueue[G.katieVisit % G.katieMsgQueue.length];
+  G.katieVisit++;
+  document.getElementById('katie-popup-emoji').textContent = m.emoji;
+  document.getElementById('katie-popup-title').textContent = m.title;
+  document.getElementById('katie-popup-msg').textContent = m.msg;
+  document.getElementById('katie-popup').classList.add('show');
+  G.coins += 5;
+  updateHUD();
+}
+
+function closeKatie(){
+  document.getElementById('katie-popup').classList.remove('show');
+  speak('GABBY','...I feel happy. 🥺💕');
+}
+
+// Explore
+const wildPokemon = [
+  { emoji:'⚡', name:'PEAKYCHU', desc:'A Pikachu who lost the ability to generate electricity. It still tries its best! ⚡' },
+  { emoji:'🎨', name:'SMEARGURU', desc:'An exceptionally talented Smeargle artist who paints the restored world. 🖌️' },
+  { emoji:'🌿', name:'MOSSLAX', desc:'A Snorlax who slept so long that moss and plants grew all over it. 💤' },
+  { emoji:'🍎', name:'CHEF DENTE', desc:'A Greedent who once belonged to a chef trainer. It still hoards berries everywhere! 🍽️' },
+  { emoji:'🎵', name:'DJ ROTOM', desc:'A Rotom that possessed an old stereo system and plays music to attract Pokémon! 🎶' },
+  { emoji:'🔨', name:'TINKMASTER', desc:'A Tinkaton who adapted to use tools to help reconstruct the landscape. 🛠️' },
+  { emoji:'💧', name:'SQUIRTLE', desc:'The first Pokémon Ditto helped — rescued from dehydration in the ruins of Kanto. 💙' },
+  { emoji:'🌙', name:'HOOTHOOT', desc:'Enjoys darkness. Only appears at night in shadowy habitats. 🦉' },
+];
+
+let currentEnc = null;
+
+function doExplore(){
+  G.exploreCount++;
+  G.day++;
+  G.buddy.lv = Math.min(G.buddy.lv+1, 99);
+  updateHUD();
+  if(Math.random() < 0.65){
+    currentEnc = wildPokemon[Math.floor(Math.random()*wildPokemon.length)];
+    document.getElementById('enc-mon').textContent = currentEnc.emoji;
+    document.getElementById('enc-name').textContent = currentEnc.name;
+    document.getElementById('enc-desc').textContent = currentEnc.desc;
+    document.getElementById('encounter-popup').classList.add('show');
+  } else {
+    const finds = [
+      ['EXPLORE','You found an old human log 📜 — it says: "We had to leave. We couldn\'t bring them all..." +5 coins!', 5],
+      ['EXPLORE','You watered some dry plants 💧 and a small Pokémon habitat started forming! +8 coins!', 8],
+      ['EXPLORE','DJ Rotom\'s music echoed from the ruins, drawing a wild Pokémon closer! 🎵 +5 coins!', 5],
+      ['EXPLORE','You cleared some debris and found an old Pokédex belonging to Ditto\'s trainer! ✨ +10 coins!', 10],
+    ];
+    const r = finds[Math.floor(Math.random()*finds.length)];
+    G.coins += r[2];
+    speak(r[0], r[1]);
+    updateHUD();
+  }
+}
+
+function runEncounter(){
+  document.getElementById('encounter-popup').classList.remove('show');
+  speak('POKOPIA','You ran away safely! Your buddy is still with you. 🌿');
+}
+
+function befriendEncounter(){
+  document.getElementById('encounter-popup').classList.remove('show');
+  if(G.inventory.pokeball > 0){
+    G.inventory.pokeball--;
+    G.buddy.name = currentEnc.name;
+    G.buddy.emoji = currentEnc.emoji;
+    G.buddy.friendship = 50;
+    G.coins += 10;
+    updateHUD();
+    speak('★ NEW BUDDY!', currentEnc.name+' joined you! '+currentEnc.emoji+' You\'re best friends now! 💕 +10 coins!');
+  } else {
+    G.buddy.friendship = Math.min(G.buddy.friendship+10, 100);
+    G.coins += 5;
+    updateHUD();
+    speak('POKOPIA',currentEnc.name+' smiled at you! No Poké Ball... but you made a friend! '+currentEnc.emoji+' +5 coins!');
+  }
+}
+
+// Feed
+function doFeed(){
+  if(G.inventory.berry > 0){
+    G.inventory.berry--;
+    G.buddy.friendship = Math.min(G.buddy.friendship+15, 100);
+    G.coins += 3;
+    updateHUD();
+    speak('★ FEED','You fed '+G.buddy.name+' an Oran Berry! '+G.buddy.emoji+' Friendship +15! 💚 +3 coins!');
+  } else if(G.inventory.poffin > 0){
+    G.inventory.poffin--;
+    G.buddy.friendship = Math.min(G.buddy.friendship+25, 100);
+    G.coins += 5;
+    updateHUD();
+    speak('★ FEED','You fed '+G.buddy.name+' a Poffin! '+G.buddy.emoji+' Friendship +25! Super happy!! 🧁💕 +5 coins!');
+  } else {
+    speak('POKOPIA','You have no food! Visit the shop to buy Oran Berries or Poffin. 🏪');
+  }
+}
+
+// Rest
+function doRest(){
+  G.day++;
+  G.buddy.friendship = Math.min(G.buddy.friendship+5, 100);
+  updateHUD();
+  speak('POKOPIA','You rested peacefully. Day '+G.day+' begins! '+G.buddy.emoji+' '+G.buddy.name+' looks well-rested too. ☀️');
+}
+
+// Shop
+function openShop(){ document.getElementById('shop-popup').classList.add('show'); }
+function closeShop(){ document.getElementById('shop-popup').classList.remove('show'); }
+
+const shopPrices = { berry:10, poffin:15, pokeball:20, charm:30 };
+
+function buyItem(item){
+  const price = shopPrices[item];
+  if(G.coins < price){
+    speak('SHOPKEEPER','Not enough coins! You need 🪙'+price+'. Explore more to earn coins! 💰');
+    closeShop(); return;
+  }
+  G.coins -= price;
+  G.inventory[item]++;
+  updateHUD();
+  const msgs = {
+    berry:'Bought an Oran Berry! 🫐 Feed it to your buddy to raise friendship!',
+    poffin:'Bought a Poffin! 🧁 Your buddy will LOVE this!',
+    pokeball:'Bought a Poké Ball! 🔴 Use it to befriend wild Pokémon when exploring!',
+    charm:'You bought the Love Charm! 💎 A secret unlocked...',
+  };
+  closeShop();
+  speak('SHOPKEEPER', msgs[item]);
+  if(item==='charm'){
+    setTimeout(()=>{
+      document.getElementById('katie-npc').style.display='block';
+      speak('★ SECRET ★','The Love Charm glows... Katie appeared near the fountain! 💕');
+    },1500);
+  }
+}
+</script>
+</body>
+</html>

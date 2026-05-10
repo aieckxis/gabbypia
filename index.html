@@ -187,63 +187,65 @@
     color: var(--poke-yellow);
   }
 
-  /* Scene / Map */
+  /* Map Screen */
   #scene {
     width: 100%;
-    height: 220px;
+    height: 240px;
     position: relative;
     overflow: hidden;
-    background: linear-gradient(180deg, #87CEEB 0%, #b8e4f9 50%, #4DAD4A 50%, #3B8C38 100%);
+    background: #1a2a1a;
     flex-shrink: 0;
+    cursor: crosshair;
   }
 
-  .scene-cloud {
+  #kanto-map {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Map location label tooltip */
+  #map-tooltip {
     position: absolute;
-    background: white;
-    border-radius: 20px;
-    opacity: 0.9;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.85);
+    border: 2px solid var(--poke-yellow);
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-family: var(--pixel);
+    font-size: 6px;
+    color: var(--poke-yellow);
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 20;
+    opacity: 0;
+    transition: opacity 0.2s;
   }
+  #map-tooltip.visible { opacity: 1; }
 
-  .scene-deco {
-    position: absolute;
-    bottom: 0;
-    font-size: 30px;
-    line-height: 1;
-  }
-
-  .scene-ground {
-    position: absolute; bottom: 0; width: 100%; height: 50px;
-    background: #3B8C38;
-    border-top: 3px solid #2a6b2a;
-  }
-
-  .scene-path {
-    position: absolute; bottom: 0; width: 100%; height: 18px;
-    background: #c2a05a;
-    border-top: 2px solid #a08040;
-  }
-
+  /* Player on map */
   #player-sprite {
     position: absolute;
-    bottom: 20px;
-    font-size: 28px;
+    font-size: 16px;
     z-index: 10;
-    transition: left 0.1s linear;
-    filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.4));
+    transition: left 0.15s linear, top 0.15s linear;
+    filter: drop-shadow(1px 1px 0 rgba(0,0,0,0.8));
+    pointer-events: none;
   }
 
   #buddy-sprite {
     position: absolute;
-    bottom: 20px;
-    font-size: 22px;
+    font-size: 12px;
     z-index: 9;
-    transition: left 0.1s linear;
-    filter: drop-shadow(1px 1px 0 rgba(0,0,0,0.3));
+    transition: left 0.15s linear, top 0.15s linear;
+    filter: drop-shadow(1px 1px 0 rgba(0,0,0,0.6));
+    pointer-events: none;
   }
 
   .scene-npc {
     position: absolute;
-    bottom: 20px;
     font-size: 26px;
     z-index: 11;
     cursor: pointer;
@@ -405,7 +407,7 @@
   #dpad {
     display: grid;
     grid-template-columns: repeat(3, 40px);
-    grid-template-rows: repeat(2, 40px);
+    grid-template-rows: repeat(3, 40px);
     gap: 4px;
   }
 
@@ -633,26 +635,313 @@
       </div>
     </div>
 
-    <!-- SCENE -->
+    <!-- MAP SCENE -->
     <div id="scene">
-      <div class="scene-cloud" style="width:70px;height:22px;top:16px;left:10px"></div>
-      <div class="scene-cloud" style="width:50px;height:16px;top:10px;left:130px"></div>
-      <div class="scene-cloud" style="width:90px;height:26px;top:24px;left:250px"></div>
-      <div class="scene-deco" style="left:4px">🌿</div>
-      <div class="scene-deco" style="left:50px">🏚️</div>
-      <div class="scene-deco" style="left:108px">🌿</div>
-      <div class="scene-deco" style="left:178px">🪨</div>
-      <div class="scene-deco" style="left:250px">🌱</div>
-      <div class="scene-deco" style="left:320px">🏚️</div>
-      <div class="scene-ground"></div>
-      <div class="scene-path"></div>
-      <!-- NPCs -->
-      <div class="scene-npc" id="nurse-npc" style="left:108px;font-size:22px" onclick="talkNurse()" title="Nurse">👩‍⚕️</div>
-      <div class="scene-npc" id="elder-npc" style="left:60px;font-size:22px" onclick="talkElder()" title="Prof. Tangrowth">🌿</div>
-      <div class="scene-npc" id="katie-npc" style="left:250px;display:none" onclick="meetKatie()" title="Katie">👧</div>
+      <!-- SVG Overhead Map of Post-Apocalyptic Kanto -->
+      <svg id="kanto-map" viewBox="0 0 420 240" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <pattern id="grass-pat" patternUnits="userSpaceOnUse" width="8" height="8">
+            <rect width="8" height="8" fill="#2d5a27"/>
+            <rect x="0" y="0" width="2" height="2" fill="#3a6e33" opacity="0.6"/>
+            <rect x="4" y="4" width="2" height="2" fill="#244820" opacity="0.5"/>
+          </pattern>
+          <pattern id="water-pat" patternUnits="userSpaceOnUse" width="12" height="6">
+            <rect width="12" height="6" fill="#1a4a7a"/>
+            <rect x="0" y="2" width="6" height="1" fill="#2060a0" opacity="0.7"/>
+            <rect x="6" y="4" width="6" height="1" fill="#2060a0" opacity="0.7"/>
+          </pattern>
+          <pattern id="ruin-pat" patternUnits="userSpaceOnUse" width="10" height="10">
+            <rect width="10" height="10" fill="#3a3020"/>
+            <rect x="0" y="0" width="4" height="4" fill="#4a3e28" opacity="0.8"/>
+            <rect x="5" y="5" width="4" height="4" fill="#2e2518" opacity="0.9"/>
+          </pattern>
+          <pattern id="sand-pat" patternUnits="userSpaceOnUse" width="6" height="6">
+            <rect width="6" height="6" fill="#c8a84a"/>
+            <rect x="1" y="1" width="2" height="2" fill="#d4b45a" opacity="0.5"/>
+          </pattern>
+          <filter id="glow-yellow">
+            <feGaussianBlur stdDeviation="2" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="glow-blue">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <!-- === BACKGROUND === -->
+        <rect width="420" height="240" fill="#1a2a1a"/>
+
+        <!-- === WATER BODIES (Kanto seas/rivers) === -->
+        <rect x="0" y="150" width="40" height="90" fill="url(#water-pat)" opacity="0.9"/>
+        <rect x="330" y="0" width="90" height="100" fill="url(#water-pat)" opacity="0.9"/>
+        <rect x="280" y="170" width="140" height="70" fill="url(#water-pat)" opacity="0.9"/>
+        <!-- Route 20 water -->
+        <rect x="60" y="185" width="220" height="55" fill="url(#water-pat)" opacity="0.8"/>
+
+        <!-- === GRASS/LAND AREAS === -->
+        <!-- Main Kanto landmass -->
+        <rect x="40" y="0" width="290" height="190" fill="url(#grass-pat)"/>
+        <rect x="40" y="150" width="240" height="40" fill="url(#grass-pat)"/>
+
+        <!-- === PATHS / ROUTES === -->
+        <!-- Route 1 (vertical center) -->
+        <rect x="115" y="0" width="14" height="95" fill="#b8962a" opacity="0.85"/>
+        <!-- Route 2 -->
+        <rect x="115" y="95" width="14" height="50" fill="#b8962a" opacity="0.85"/>
+        <!-- Route 3 (horizontal mid) -->
+        <rect x="40" y="90" width="160" height="10" fill="#b8962a" opacity="0.85"/>
+        <!-- Route 4 -->
+        <rect x="200" y="90" width="80" height="10" fill="#b8962a" opacity="0.85"/>
+        <!-- Route 5/6 (vertical right) -->
+        <rect x="260" y="0" width="12" height="90" fill="#b8962a" opacity="0.7"/>
+        <!-- Overgrown edges on paths (apocalyptic feel) -->
+        <rect x="113" y="10" width="2" height="6" fill="#3a6e33" opacity="0.8"/>
+        <rect x="127" y="30" width="2" height="8" fill="#3a6e33" opacity="0.7"/>
+        <rect x="113" y="60" width="3" height="5" fill="#3a6e33" opacity="0.6"/>
+
+        <!-- === RUINS OVERLAY (cracked tiles) === -->
+        <!-- Viridian area ruins -->
+        <rect x="42" y="60" width="60" height="35" fill="url(#ruin-pat)" opacity="0.5"/>
+        <!-- Pewter ruins -->
+        <rect x="95" y="5" width="15" height="20" fill="url(#ruin-pat)" opacity="0.45"/>
+        <!-- Cerulean area crack marks -->
+        <line x1="200" y1="20" x2="218" y2="38" stroke="#1a1a0a" stroke-width="1.5" opacity="0.7"/>
+        <line x1="240" y1="10" x2="252" y2="28" stroke="#1a1a0a" stroke-width="1" opacity="0.6"/>
+
+        <!-- === TOWN: PALLET TOWN (bottom center-left) === -->
+        <g id="pallet-town" class="map-location" data-name="PALLET TOWN — Where Ditto Woke Up" onclick="mapClick('pallet')">
+          <rect x="100" y="140" width="40" height="30" fill="#4a8040" rx="2" opacity="0.9"/>
+          <!-- houses -->
+          <rect x="103" y="148" width="10" height="10" fill="#c8d8a0" rx="1"/>
+          <rect x="118" y="148" width="10" height="10" fill="#c8d8a0" rx="1"/>
+          <rect x="130" y="148" width="8" height="10" fill="#b0c090" rx="1"/>
+          <!-- rooftops -->
+          <polygon points="103,148 108,143 113,148" fill="#886633"/>
+          <polygon points="118,148 123,143 128,148" fill="#886633"/>
+          <!-- small indicator dot -->
+          <circle cx="120" cy="160" r="3" fill="#FFCC00" opacity="0.9"/>
+          <text x="120" y="175" font-family="monospace" font-size="5" fill="#ccffcc" text-anchor="middle" opacity="0.9">PALLET</text>
+        </g>
+
+        <!-- === TOWN: VIRIDIAN CITY (left, ruined) === -->
+        <g id="viridian" class="map-location" data-name="VIRIDIAN CITY — Crumbling Ruins" onclick="mapClick('viridian')">
+          <rect x="42" y="62" width="55" height="30" fill="#3a3020" rx="2" opacity="0.85"/>
+          <!-- ruins detail -->
+          <rect x="45" y="66" width="8" height="10" fill="#5a4a30" rx="1" opacity="0.8"/>
+          <rect x="58" y="64" width="10" height="12" fill="#4a3a22" rx="1" opacity="0.7"/>
+          <rect x="73" y="67" width="7" height="9" fill="#5a4a30" rx="1" opacity="0.6"/>
+          <!-- broken wall lines -->
+          <line x1="45" y1="80" x2="95" y2="80" stroke="#6a5a38" stroke-width="1" opacity="0.6"/>
+          <line x1="60" y1="66" x2="63" y2="72" stroke="#2a2010" stroke-width="1.5"/>
+          <circle cx="68" cy="78" r="2.5" fill="#FFCC00" opacity="0.8"/>
+          <text x="68" y="98" font-family="monospace" font-size="5" fill="#aaaaaa" text-anchor="middle" opacity="0.85">VIRIDIAN</text>
+        </g>
+
+        <!-- === VIRIDIAN FOREST (between towns) === -->
+        <g opacity="0.9">
+          <!-- Dense tree canopy circles -->
+          <circle cx="60" cy="45" r="9" fill="#1a4a18"/>
+          <circle cx="74" cy="40" r="7" fill="#204e1e"/>
+          <circle cx="86" cy="47" r="8" fill="#1a4a18"/>
+          <circle cx="68" cy="55" r="6" fill="#174015"/>
+          <circle cx="55" cy="52" r="7" fill="#1e5020"/>
+          <circle cx="80" cy="55" r="7" fill="#204e1e"/>
+          <!-- moss overlay for apocalyptic feel -->
+          <circle cx="62" cy="44" r="4" fill="#2a6a28" opacity="0.5"/>
+          <circle cx="82" cy="50" r="3" fill="#2a6a28" opacity="0.4"/>
+          <text x="72" y="35" font-family="monospace" font-size="4.5" fill="#88cc88" text-anchor="middle" opacity="0.8">VIRIDIAN</text>
+          <text x="72" y="40" font-family="monospace" font-size="4.5" fill="#88cc88" text-anchor="middle" opacity="0.8">FOREST</text>
+        </g>
+
+        <!-- === TOWN: PEWTER CITY === -->
+        <g id="pewter" class="map-location" data-name="PEWTER CITY — Museum Stands Empty" onclick="mapClick('pewter')">
+          <rect x="97" y="5" width="38" height="28" fill="#5a5a6a" rx="2" opacity="0.9"/>
+          <!-- Museum -->
+          <rect x="100" y="9" width="16" height="14" fill="#7a7a88" rx="1"/>
+          <rect x="104" y="5" width="8" height="5" fill="#6a6a78"/>
+          <!-- columns -->
+          <line x1="102" y1="9" x2="102" y2="23" stroke="#4a4a58" stroke-width="1.5"/>
+          <line x1="106" y1="9" x2="106" y2="23" stroke="#4a4a58" stroke-width="1.5"/>
+          <line x1="112" y1="9" x2="112" y2="23" stroke="#4a4a58" stroke-width="1.5"/>
+          <!-- gym ruins -->
+          <rect x="120" y="10" width="12" height="12" fill="#4a4a52" rx="1" opacity="0.7"/>
+          <circle cx="116" cy="22" r="2.5" fill="#FFCC00" opacity="0.9"/>
+          <text x="116" y="38" font-family="monospace" font-size="5" fill="#ccccdd" text-anchor="middle" opacity="0.9">PEWTER</text>
+        </g>
+
+        <!-- === TOWN: CERULEAN CITY === -->
+        <g id="cerulean" class="map-location" data-name="CERULEAN CITY — Near the Water" onclick="mapClick('cerulean')">
+          <rect x="210" y="10" width="45" height="32" fill="#3a5a8a" rx="2" opacity="0.9"/>
+          <!-- houses near water -->
+          <rect x="213" y="14" width="10" height="12" fill="#6a8aba" rx="1"/>
+          <rect x="228" y="12" width="12" height="14" fill="#5a7aaa" rx="1"/>
+          <rect x="245" y="15" width="8" height="11" fill="#6a8aba" rx="1" opacity="0.8"/>
+          <!-- water ripple decoration -->
+          <path d="M212 30 Q222 27 232 30 Q242 33 252 30" stroke="#88aadd" stroke-width="1.5" fill="none" opacity="0.8"/>
+          <circle cx="232" cy="30" r="2.5" fill="#FFCC00" opacity="0.9"/>
+          <text x="232" y="48" font-family="monospace" font-size="5" fill="#aaccff" text-anchor="middle" opacity="0.9">CERULEAN</text>
+        </g>
+
+        <!-- === LAVENDER TOWN (right side, eerie) === -->
+        <g id="lavender" class="map-location" data-name="LAVENDER TOWN — The Ghost Tower..." onclick="mapClick('lavender')">
+          <rect x="265" y="60" width="38" height="35" fill="#3a2a4a" rx="2" opacity="0.9"/>
+          <!-- Pokemon Tower (THE ROCKET!) -->
+          <rect x="278" y="35" width="12" height="45" fill="#5a3a6a" rx="1"/>
+          <rect x="280" y="30" width="8" height="10" fill="#6a4a7a" rx="1"/>
+          <rect x="282" y="26" width="4" height="6" fill="#7a5a8a"/>
+          <!-- tower tip (rocket) -->
+          <polygon points="284,18 280,28 288,28" fill="#aa6600" opacity="0.9"/>
+          <!-- eerie glow around tower -->
+          <circle cx="284" cy="40" r="14" fill="#6633aa" opacity="0.15" filter="url(#glow-blue)"/>
+          <!-- windows -->
+          <rect x="281" y="45" width="3" height="3" fill="#ddaaff" opacity="0.8"/>
+          <rect x="281" y="52" width="3" height="3" fill="#ddaaff" opacity="0.7"/>
+          <rect x="281" y="59" width="3" height="3" fill="#ddaaff" opacity="0.6"/>
+          <circle cx="284" cy="75" r="3" fill="#aa66ff" opacity="0.9" filter="url(#glow-blue)"/>
+          <text x="284" y="100" font-family="monospace" font-size="4.5" fill="#cc99ff" text-anchor="middle" opacity="0.9">LAVENDER</text>
+          <text x="284" y="106" font-family="monospace" font-size="4" fill="#aa77dd" text-anchor="middle" opacity="0.8">(ROCKET TOWER)</text>
+        </g>
+
+        <!-- === VERMILION CITY (port, south) === -->
+        <g id="vermilion" class="map-location" data-name="VERMILION CITY — Empty Harbor" onclick="mapClick('vermilion')">
+          <rect x="155" y="130" width="42" height="28" fill="#6a3a2a" rx="2" opacity="0.9"/>
+          <!-- dock / pier -->
+          <rect x="165" y="145" width="3" height="15" fill="#8a5a3a"/>
+          <rect x="178" y="148" width="3" height="12" fill="#8a5a3a"/>
+          <rect x="191" y="145" width="3" height="15" fill="#8a5a3a"/>
+          <rect x="160" y="155" width="38" height="4" fill="#9a6a4a" opacity="0.8"/>
+          <!-- ss anne ghost ship -->
+          <rect x="163" y="162" width="28" height="10" fill="#555555" opacity="0.7" rx="1"/>
+          <rect x="170" y="158" width="4" height="6" fill="#444" opacity="0.7"/>
+          <circle cx="176" cy="148" r="2.5" fill="#FFCC00" opacity="0.85"/>
+          <text x="176" y="128" font-family="monospace" font-size="5" fill="#ffaa88" text-anchor="middle" opacity="0.9">VERMILION</text>
+        </g>
+
+        <!-- === CELADON CITY (center) === -->
+        <g id="celadon" class="map-location" data-name="CELADON CITY — Overgrown Mall" onclick="mapClick('celadon')">
+          <rect x="148" y="55" width="45" height="35" fill="#4a6a3a" rx="2" opacity="0.9"/>
+          <!-- department store (big building) -->
+          <rect x="152" y="58" width="20" height="22" fill="#6a8a5a" rx="1"/>
+          <!-- vines growing on building -->
+          <path d="M152,80 Q156,72 156,62" stroke="#2a5a22" stroke-width="2" fill="none" opacity="0.8"/>
+          <path d="M170,80 Q167,68 169,60" stroke="#2a5a22" stroke-width="2" fill="none" opacity="0.7"/>
+          <!-- game corner ruins -->
+          <rect x="176" y="62" width="14" height="16" fill="#5a7a4a" rx="1" opacity="0.8"/>
+          <circle cx="170" cy="75" r="2.5" fill="#FFCC00" opacity="0.85"/>
+          <text x="170" y="96" font-family="monospace" font-size="5" fill="#aaddaa" text-anchor="middle" opacity="0.9">CELADON</text>
+        </g>
+
+        <!-- === FUCHSIA CITY === -->
+        <g id="fuchsia" class="map-location" data-name="FUCHSIA CITY — Safari Zone Reclaimed" onclick="mapClick('fuchsia')">
+          <rect x="150" y="155" width="38" height="28" fill="#5a2a4a" rx="2" opacity="0.9"/>
+          <rect x="154" y="159" width="12" height="10" fill="#7a4a6a" rx="1"/>
+          <rect x="170" y="157" width="14" height="14" fill="#8a5a7a" rx="1"/>
+          <circle cx="168" cy="170" r="2.5" fill="#FFCC00" opacity="0.8"/>
+          <text x="168" y="190" font-family="monospace" font-size="5" fill="#ddaacc" text-anchor="middle" opacity="0.9">FUCHSIA</text>
+        </g>
+
+        <!-- === SAFARI ZONE (wild habitats) === -->
+        <g opacity="0.85">
+          <rect x="42" y="100" width="65" height="45" fill="#1e4a1a" rx="3" opacity="0.7"/>
+          <circle cx="55" cy="112" r="7" fill="#16401a"/>
+          <circle cx="70" cy="108" r="9" fill="#1a4e1e"/>
+          <circle cx="84" cy="116" r="7" fill="#165a1a"/>
+          <circle cx="62" cy="125" r="6" fill="#1a4a18"/>
+          <circle cx="78" cy="130" r="8" fill="#184818"/>
+          <!-- wild pokemon habitat markers -->
+          <text x="68" y="112" font-family="monospace" font-size="8" text-anchor="middle">🌿</text>
+          <text x="55" y="130" font-family="monospace" font-size="7" text-anchor="middle">💧</text>
+          <text x="82" y="125" font-family="monospace" font-size="7" text-anchor="middle">🌱</text>
+          <text x="68" y="148" font-family="monospace" font-size="4.5" fill="#88ee88" text-anchor="middle" opacity="0.9">SAFARI ZONE</text>
+        </g>
+
+        <!-- === SAFFRON CITY (center hub) === -->
+        <g id="saffron" class="map-location" data-name="SAFFRON CITY — Silph Co. Silent" onclick="mapClick('saffron')">
+          <rect x="198" y="52" width="44" height="36" fill="#5a5a3a" rx="2" opacity="0.9"/>
+          <!-- Silph building (tall) -->
+          <rect x="210" y="36" width="16" height="38" fill="#7a7a5a" rx="1"/>
+          <!-- broken windows -->
+          <rect x="212" y="40" width="3" height="3" fill="#aaaa88" opacity="0.6"/>
+          <rect x="218" y="40" width="3" height="3" fill="#aaaa88" opacity="0.3"/>
+          <rect x="212" y="47" width="3" height="3" fill="#aaaa88" opacity="0.5"/>
+          <rect x="218" y="47" width="3" height="3" fill="#888866" opacity="0.4"/>
+          <rect x="212" y="54" width="3" height="3" fill="#aaaa88" opacity="0.6"/>
+          <rect x="218" y="54" width="3" height="3" fill="#aaaa88" opacity="0.2"/>
+          <circle cx="218" cy="72" r="2.5" fill="#FFCC00" opacity="0.85"/>
+          <text x="218" y="94" font-family="monospace" font-size="5" fill="#ccccaa" text-anchor="middle" opacity="0.9">SAFFRON</text>
+        </g>
+
+        <!-- === ROAD/PATH LABELS === -->
+        <text x="122" y="48" font-family="monospace" font-size="4" fill="#c8a84a" text-anchor="middle" opacity="0.7" transform="rotate(-90,122,48)">ROUTE 1</text>
+        <text x="120" y="88" font-family="monospace" font-size="4" fill="#c8a84a" text-anchor="middle" opacity="0.7" transform="rotate(-90,120,88)">ROUTE 2</text>
+
+        <!-- === MYSTERY COMPUTER SIGNAL (top right) === -->
+        <g opacity="0.9">
+          <rect x="335" y="5" width="28" height="22" fill="#0a1a3a" rx="2"/>
+          <rect x="337" y="7" width="24" height="16" fill="#0a2a5a" rx="1"/>
+          <!-- signal lines (computer data) -->
+          <line x1="339" y1="11" x2="359" y2="11" stroke="#00ffaa" stroke-width="1" opacity="0.7"/>
+          <line x1="339" y1="14" x2="354" y2="14" stroke="#00ffaa" stroke-width="1" opacity="0.5"/>
+          <line x1="339" y1="17" x2="357" y2="17" stroke="#00ffaa" stroke-width="1" opacity="0.6"/>
+          <line x1="339" y1="20" x2="351" y2="20" stroke="#00ffaa" stroke-width="1" opacity="0.4"/>
+          <text x="349" y="34" font-family="monospace" font-size="4" fill="#00ffaa" text-anchor="middle" opacity="0.8">MAINFRAME</text>
+          <text x="349" y="39" font-family="monospace" font-size="3.5" fill="#00cc88" text-anchor="middle" opacity="0.6">POKÉMON STORED</text>
+        </g>
+
+        <!-- === SPACE / STARS (top area, humans left for space) === -->
+        <g opacity="0.6">
+          <circle cx="370" cy="15" r="1" fill="white"/>
+          <circle cx="385" cy="8" r="1.5" fill="white"/>
+          <circle cx="398" cy="20" r="1" fill="white"/>
+          <circle cx="410" cy="10" r="1" fill="white"/>
+          <circle cx="378" cy="28" r="0.8" fill="white"/>
+          <circle cx="405" cy="35" r="1" fill="white"/>
+          <circle cx="390" cy="42" r="0.8" fill="white"/>
+          <!-- rocket path (faint dotted arc) -->
+          <path d="M284,18 Q320,-10 380,8" stroke="#FFCC00" stroke-width="1" fill="none" stroke-dasharray="3,4" opacity="0.5"/>
+          <!-- tiny rocket in space -->
+          <text x="378" y="14" font-family="monospace" font-size="9" text-anchor="middle" opacity="0.8">🚀</text>
+        </g>
+
+        <!-- === COMPASS ROSE (bottom right) === -->
+        <g transform="translate(390,185)">
+          <circle cx="0" cy="0" r="15" fill="#1a1a2e" opacity="0.7" stroke="#FFCC00" stroke-width="1"/>
+          <text x="0" y="-8" font-family="monospace" font-size="6" fill="#FFCC00" text-anchor="middle">N</text>
+          <text x="0" y="12" font-family="monospace" font-size="6" fill="#FFCC00" text-anchor="middle">S</text>
+          <text x="-10" y="3" font-family="monospace" font-size="6" fill="#FFCC00" text-anchor="middle">W</text>
+          <text x="11" y="3" font-family="monospace" font-size="6" fill="#FFCC00" text-anchor="middle">E</text>
+          <line x1="0" y1="-12" x2="0" y2="12" stroke="#FFCC00" stroke-width="0.8" opacity="0.6"/>
+          <line x1="-12" y1="0" x2="12" y2="0" stroke="#FFCC00" stroke-width="0.8" opacity="0.6"/>
+        </g>
+
+        <!-- === MAP TITLE (top left) === -->
+        <rect x="0" y="0" width="42" height="18" fill="rgba(0,0,0,0.7)"/>
+        <text x="4" y="8" font-family="monospace" font-size="4.5" fill="#FFCC00">POKOPIA</text>
+        <text x="4" y="15" font-family="monospace" font-size="4" fill="#88cc88">POST-KANTO</text>
+
+        <!-- Legend box -->
+        <rect x="0" y="200" width="85" height="38" fill="rgba(0,0,0,0.75)" rx="2"/>
+        <circle cx="8" cy="208" r="2.5" fill="#FFCC00"/>
+        <text x="14" y="211" font-family="monospace" font-size="4" fill="#cccc88">TOWN/CITY</text>
+        <rect x="5" y="215" width="6" height="4" fill="#2d5a27"/>
+        <text x="14" y="220" font-family="monospace" font-size="4" fill="#88cc88">HABITAT</text>
+        <rect x="5" y="223" width="6" height="4" fill="#1a4a7a"/>
+        <text x="14" y="228" font-family="monospace" font-size="4" fill="#88aaff">WATER</text>
+        <rect x="5" y="231" width="6" height="4" fill="#3a3020"/>
+        <text x="14" y="236" font-family="monospace" font-size="4" fill="#aaa888">RUINS</text>
+      </svg>
+
+      <!-- Tooltip -->
+      <div id="map-tooltip"></div>
+
+      <!-- NPCs on map -->
+      <div class="scene-npc" id="nurse-npc" style="left:170px;top:130px;font-size:18px" onclick="talkNurse()" title="Nurse">👩‍⚕️</div>
+      <div class="scene-npc" id="elder-npc" style="left:278px;top:92px;font-size:18px" onclick="talkElder()" title="Prof. Tangrowth">🌿</div>
+      <div class="scene-npc" id="katie-npc" style="left:220px;top:55px;display:none;font-size:18px" onclick="meetKatie()" title="Katie">👧</div>
       <!-- Player + Buddy -->
-      <div id="buddy-sprite" style="left:55px">🌿</div>
-      <div id="player-sprite" style="left:75px">🧒</div>
+      <div id="buddy-sprite" style="left:107px;top:142px">🫧</div>
+      <div id="player-sprite" style="left:120px;top:140px">🧒</div>
     </div>
 
     <!-- DIALOG BOX -->
@@ -705,6 +994,12 @@
             ontouchstart="startMove('right');this.classList.add('pressed')"
             ontouchend="stopMove();this.classList.remove('pressed')"
             onmousedown="startMove('right')" onmouseup="stopMove()">▶</div>
+          <div></div>
+          <div class="dpad-btn" id="btn-down"
+            ontouchstart="startMove('down');this.classList.add('pressed')"
+            ontouchend="stopMove();this.classList.remove('pressed')"
+            onmousedown="startMove('down')" onmouseup="stopMove()">▼</div>
+          <div></div>
         </div>
       </div>
     </div>
@@ -778,7 +1073,7 @@
 
 <script>
 const G = {
-  x: 75, coins: 50, day: 1,
+  x: 120, y: 140, coins: 50, day: 1,
   buddy: { name:'DITTO', emoji:'🫧', lv:5, friendship:40 },
   inventory: { berry:2, poffin:1, pokeball:3, charm:0 },
   katieShown: false, katieVisit: 0,
@@ -792,6 +1087,23 @@ const G = {
   ]
 };
 
+// Map click handler
+function mapClick(area) {
+  const msgs = {
+    pallet: ['POKOPIA','Pallet Town — This is where Ditto first woke up, clutching the old Pokédex. The air smells faintly of... home. 🏡'],
+    viridian: ['VIRIDIAN RUINS','The city crumbled long ago. Vines have swallowed the Gym. But look — a path is still visible beneath the rubble... 🌿'],
+    pewter: ['PEWTER MUSEUM','The museum still stands, somehow. Fossil bones lie undisturbed inside. Nobody has been here in years. 🦕'],
+    cerulean: ['CERULEAN CITY','Water laps at the empty streets. Cerulean Bridge is intact but mossy. The Gym pool is still crystal clear... 💧'],
+    lavender: ['★ LAVENDER TOWER ★','This is IT — the mysterious tower Professor Tangrowth found. It hums faintly. A launch pad... disguised as a monument. 🚀'],
+    saffron: ['SILPH CO.','The Silph building stands silent. Deep inside, the mainframe still runs — storing thousands of Pokémon, waiting to be released. 💻'],
+    celadon: ['CELADON CITY','Nature has reclaimed the old mall. Grass grows through the floors. DJ Rotom\'s music echoes from a broken stereo inside. 🎵'],
+    vermilion: ['VERMILION HARBOR','The SS Anne is still docked, rusting. The harbor is quiet. Somewhere in these waters, Squirtles still swim... 💧'],
+    fuchsia: ['FUCHSIA CITY','The Safari Zone broke open. Wild Pokémon roam freely across the old city now. It\'s almost... beautiful. 🌿'],
+  };
+  const m = msgs[area];
+  if(m) speak(m[0], m[1]);
+}
+
 // Generate stars
 (function(){
   const c = document.getElementById('stars-container');
@@ -804,13 +1116,18 @@ const G = {
   }
 })();
 
-// Cloud drift
-setInterval(()=>{
-  document.querySelectorAll('.scene-cloud').forEach(c=>{
-    let l=parseFloat(c.style.left||0);
-    c.style.left=((l+0.4)%480-80)+'px';
+// Map location tooltips
+document.querySelectorAll('.map-location').forEach(el => {
+  el.style.cursor = 'pointer';
+  el.addEventListener('mouseenter', () => {
+    const tt = document.getElementById('map-tooltip');
+    tt.textContent = el.dataset.name;
+    tt.classList.add('visible');
   });
-},100);
+  el.addEventListener('mouseleave', () => {
+    document.getElementById('map-tooltip').classList.remove('visible');
+  });
+});
 
 function speak(speaker, text){
   document.getElementById('dialog-speaker').textContent = speaker;
@@ -841,14 +1158,20 @@ function startGame(){
 function movePlayer(dir){
   const player = document.getElementById('player-sprite');
   const buddy = document.getElementById('buddy-sprite');
-  if(dir==='left' && G.x > 8){ G.x -= 9; }
-  if(dir==='right' && G.x < 330){ G.x += 9; }
+  const step = 9;
+  if(dir==='left' && G.x > 20){ G.x -= step; }
+  if(dir==='right' && G.x < 390){ G.x += step; }
+  if(dir==='up' && G.y > 10){ G.y -= step; }
+  if(dir==='down' && G.y < 220){ G.y += step; }
   player.style.left = G.x+'px';
-  buddy.style.left = (G.x-20)+'px';
+  player.style.top = G.y+'px';
+  buddy.style.left = (G.x-14)+'px';
+  buddy.style.top = (G.y+4)+'px';
 
+  // Katie detection at Saffron area
   const kn = document.getElementById('katie-npc');
-  if(kn.style.display!=='none' && Math.abs(G.x-250)<40){
-    speak('KATIE','...! She\'s right there! Press OK to talk to her! 💕');
+  if(kn.style.display!=='none' && Math.abs(G.x-220)<35 && Math.abs(G.y-55)<35){
+    speak('KATIE','...! She\'s right there near Saffron! Press OK to talk to her! 💕');
   }
 }
 
@@ -857,15 +1180,18 @@ function stopMove(){ clearInterval(G.moveTimer); }
 
 function doOK(){
   const kn = document.getElementById('katie-npc');
-  if(kn.style.display!=='none' && Math.abs(G.x-250)<50){ meetKatie(); return; }
-  if(Math.abs(G.x-60)<45){ talkElder(); return; }
-  if(Math.abs(G.x-108)<45){ talkNurse(); return; }
+  if(kn.style.display!=='none' && Math.abs(G.x-220)<40 && Math.abs(G.y-55)<40){ meetKatie(); return; }
+  // Prof Tangrowth at Lavender (278, 92)
+  if(Math.abs(G.x-278)<45 && Math.abs(G.y-92)<45){ talkElder(); return; }
+  // Nurse at Vermilion (170, 130)
+  if(Math.abs(G.x-170)<45 && Math.abs(G.y-130)<45){ talkNurse(); return; }
   const idles = [
     ['POKOPIA','The abandoned Kanto region is quiet... but slowly coming back to life. 🌱'],
     ['POKOPIA','Ditto holds the old Pokédex tightly. It feels familiar somehow. 📱'],
     ['POKOPIA','Somewhere in the ruins, DJ Rotom\'s music plays faintly. 🎵'],
     ['POKOPIA','Prof. Tangrowth said the rocket tower activates once all habitats are restored... 🚀'],
     ['POKOPIA','The world was left behind — but Ditto refuses to give up on it. 💙'],
+    ['POKOPIA','The stars above Kanto shine brighter now. Is someone watching from up there? ✨'],
   ];
   const r = idles[Math.floor(Math.random()*idles.length)];
   speak(r[0], r[1]);
@@ -893,7 +1219,7 @@ function talkElder(){
 // Katie
 function findKatie(){
   document.getElementById('katie-npc').style.display='block';
-  speak('HINT ★','Katie appeared near the fountain! Go to her — use the D-Pad to move right! 💕');
+  speak('HINT ★','Katie appeared near Saffron City! Navigate there on the map to find her! 💕');
 }
 
 function meetKatie(){
